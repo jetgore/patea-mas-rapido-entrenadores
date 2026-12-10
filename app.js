@@ -80,7 +80,7 @@ async function cargarCuentas(){const box=$("admList");box.innerHTML='<div class=
     L.sort((a,b)=>(a.aprobado===true)-(b.aprobado===true)||(b.creado?.seconds||0)-(a.creado?.seconds||0));
     box.innerHTML=L.map(c=>`<div class="panel" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
       <div><b>${esc(c.nombre)}</b> ${c.role==="admin"?"(admin)":""}<br><span style="font-size:13px">${esc(c.email)}${c.club?" · "+esc(c.club):""} · ${fecha(c.creado)}</span><br>
-      <span style="font-size:13px">Compra: <b>${esc(c.compra||"—")}</b> · ${c.aprobado===true?"✅ Aprobada":"⏳ Pendiente"}</span></div>
+      <span style="font-size:13px">Compra: <b>${esc(c.compra||"—")}</b> · ${c.role==="admin"?"👑 Admin":c.aprobado===true?"✅ Aprobada":"⏳ Pendiente"}</span></div>
       ${c.role==="admin"?"":`<button data-ap="${esc(c.id)}" data-v="${c.aprobado===true?0:1}" class="${c.aprobado===true?"":"pri"}">${c.aprobado===true?"Quitar acceso":"Aprobar"}</button>`}</div>`).join("")||'<div class="empty">Sin cuentas</div>';
   }catch(e){console.error(e);box.innerHTML='<div class="empty">No se pudieron leer las cuentas</div>'}}
 $("adm").onclick=()=>{$("admd").showModal();cargarCuentas()};

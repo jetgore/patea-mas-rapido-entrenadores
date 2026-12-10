@@ -6,6 +6,8 @@
 <title>Patea Más Rápido · Entrenadores</title>
 
 <meta name="description" content="Plataforma para entrenadores del curso Patea Más Rápido: plan de 8 semanas por alumno, sesiones hechas y tests de velocidad de patada.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Montserrat:wght@800&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +17,7 @@
   color-scheme:light;
   --paper:oklch(97.5% .008 85);--card:oklch(99.5% .004 85);--sunk:oklch(95.5% .01 85);
   --ink:oklch(24% .035 258);--mute:oklch(47% .03 258);--line:oklch(89% .012 85);--line-strong:oklch(80% .02 258);
-  --navy:oklch(30% .07 262);--brand:oklch(30% .07 262);--navy-soft:oklch(93% .025 262);--on-navy:oklch(98% .005 262);
+  --navy:oklch(30% .07 262);--head:oklch(17% .005 260);--on-head:oklch(98% .005 262);--brand:oklch(30% .07 262);--navy-soft:oklch(93% .025 262);--on-navy:oklch(98% .005 262);
   --act:oklch(84% .16 88);--act-press:oklch(78% .16 85);--on-act:oklch(24% .035 258);
   --ok:oklch(56% .14 150);--ok-soft:oklch(95% .045 150);
   --bad:oklch(48% .19 27);--bad-soft:oklch(95% .03 27);
@@ -45,8 +47,11 @@ button.red{background:var(--card);border-color:var(--bad);color:var(--bad)}butto
 input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:8px 12px;background:var(--card);color:var(--ink)}
 textarea{min-height:72px;resize:vertical}
 /* encabezado */
-header{background:var(--navy);color:var(--on-navy)}
+header{background:var(--head);color:var(--on-head)}
 .hd{max-width:1360px;margin:auto;padding:16px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.logo{display:block;height:auto}
+header .logo{width:clamp(150px,18vw,200px)}
+.lbox .logo{width:min(320px,100%);margin:0 auto 8px}
 .brand{margin:0;font:800 22px/1.1 var(--font-brand);letter-spacing:-.01em}
 .hd p{margin:4px 0 0;font-size:15px;opacity:.85}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
@@ -128,7 +133,7 @@ button.link:hover{text-decoration:underline;background:none}
 <body>
 <div id="loginView" class="login">
   <form class="lbox" id="lf">
-    <h1 class="brand">Patea Más Rápido</h1>
+    <h1 class="brand"><picture><source srcset="img/logo-oscuro.png" media="(prefers-color-scheme: dark)"><img class="logo" src="img/logo.png" alt="Patea Más Rápido, programa de 8 semanas" width="851" height="362"></picture></h1>
     <p><b>Hola, entrenador.</b> Entra para ver a tu grupo. Plataforma exclusiva para quienes compraron el curso <b>Patea Más Rápido</b> en Hotmart: planes de 8 semanas por alumno, tests y progreso del grupo.</p>
     <div id="suFields" hidden><input id="lnombre" placeholder="Tu nombre" autocomplete="name" maxlength="100"><input id="lclub" placeholder="Club o academia (opcional)" maxlength="100"><input id="lcompra" placeholder="Código de compra de Hotmart (ej.: HP1234567890)" maxlength="100"><small class="hint">Lo encuentras en el correo de confirmación de Hotmart. Revisamos la compra y activamos tu cuenta a mano.</small></div>
     <input type="email" id="lemail" placeholder="Correo electrónico" autocomplete="email" required>
@@ -141,7 +146,7 @@ button.link:hover{text-decoration:underline;background:none}
 </div>
 <div id="pendView" class="login" hidden>
   <div class="lbox">
-    <h1 class="brand">Patea Más Rápido</h1>
+    <h1 class="brand"><picture><source srcset="img/logo-oscuro.png" media="(prefers-color-scheme: dark)"><img class="logo" src="img/logo.png" alt="Patea Más Rápido, programa de 8 semanas" width="851" height="362"></picture></h1>
     <h2>Tu cuenta está en revisión</h2>
     <ol class="steps"><li class="done">Creaste tu cuenta con <b id="pendMail"></b></li><li class="now">Revisamos tu compra del curso en Hotmart</li><li>Tu cuenta se activa y entras a tu grupo</li></ol>
     <p>Si no la has comprado, puedes hacerlo en Hotmart y escribirnos por Instagram a @cienciaydeportereal con tu código de compra.</p>
@@ -150,7 +155,7 @@ button.link:hover{text-decoration:underline;background:none}
 </div>
 <div id="appShell" hidden>
 <header><div class="hd">
-  <div><h1 class="brand">Patea Más Rápido</h1><p>Entrenadores: plan de 8 semanas, sesiones y tests de tu grupo</p></div>
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><h1 class="brand"><img class="logo" src="img/logo-oscuro.png" alt="Patea Más Rápido, programa de 8 semanas" width="555" height="240"></h1><p>Entrenadores: plan de 8 semanas, sesiones y tests de tu grupo</p></div>
   <div class="acts">
     <details class="menu"><summary>Mi cuenta</summary><div class="pop">
       <div class="mail" id="mode"></div>

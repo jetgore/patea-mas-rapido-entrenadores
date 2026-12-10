@@ -15,7 +15,7 @@
    LAYOUT: barra de resumen del grupo, luego lista + ficha; en móvil se apilan. */
 :root{color-scheme:light dark;--bg:light-dark(#EEF0F3,#050d1f);--card:light-dark(#fff,#0b1a36);--ink:light-dark(#0F172A,#E2E8F0);--mute:light-dark(#64748B,#94A3B8);--line:light-dark(#D8DEE7,#1d2d4d);--navy:#071733;--y:#FACC15;--r:#DC2626;--g:#22C55E;--b:#38BDF8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--navy);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 header h1{margin:0;font-size:26px;font-weight:900;line-height:1.05}header h1 span{color:var(--y)}

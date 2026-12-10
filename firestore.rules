@@ -39,7 +39,7 @@ service cloud.firestore {
         allow create, update: if signedIn() && uid == me()
           && request.resource.data.name is string && request.resource.data.name.size() <= 100
           && request.resource.data.level in [1, 2, 3]
-          && request.resource.data.plan is list && request.resource.data.plan.size() == 8
+          && request.resource.data.plan is list && request.resource.data.plan.size() == 24
           && request.resource.data.done is list && request.resource.data.done.size() == 24
           && request.resource.data.tests is list && request.resource.data.tests.size() <= 200;
       }

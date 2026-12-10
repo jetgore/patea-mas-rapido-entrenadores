@@ -33,12 +33,12 @@ const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTi
 let app,db,auth,me=null,unsub=null,signup=false;
 const alumnosCol=()=>collection(db,"entrenadores",me.uid,"alumnos");
 function registrarLog(accion,detalle){if(!db||!me)return;addDoc(collection(db,"logs"),{usuario:me.email||me.uid,uid:me.uid,accion,detalle:String(detalle).slice(0,2000),fecha:serverTimestamp()}).catch(e=>console.error("Error log:",e))}
-const save=async(s,accion="Guardar alumno")=>{al[s.id]=s;render();try{await setDoc(doc(alumnosCol(),s.id),JSON.parse(JSON.stringify(s)));registrarLog(accion,s.name)}catch(e){console.error(e);toast("No se pudo guardar: revisa tu conexión")}};
+const save=async(s,accion="Guardar alumno")=>{al[s.id]=s;render();try{await setDoc(doc(alumnosCol(),s.id),{...JSON.parse(JSON.stringify(s)),plan:s.plan.flat().map(String)});registrarLog(accion,s.name)}catch(e){console.error(e);toast("No se pudo guardar: revisa tu conexión")}};
 const remove=async id=>{const n=al[id]?.name;delete al[id];if(sel===id)sel=null;render();try{await deleteDoc(doc(alumnosCol(),id));registrarLog("Borrar alumno",n)}catch(e){toast("No se pudo borrar")}};
 function mostrarLogin(){$("loginView").hidden=false;$("appShell").hidden=true}
 function mostrarApp(){$("loginView").hidden=true;$("appShell").hidden=false;$("mode").textContent=me.email}
 function suscribir(){if(unsub)unsub();$("det").innerHTML='<div class="empty">Cargando tus alumnos…</div>';
-  unsub=onSnapshot(alumnosCol(),sn=>{const n={};sn.forEach(d=>{const v=d.data();n[d.id]={...v,id:d.id}});al=n;render()},e=>{console.error(e);toast("Error al leer tus alumnos")})}
+  unsub=onSnapshot(alumnosCol(),sn=>{const n={};sn.forEach(d=>{const v=d.data();const f=Array.isArray(v.plan)?v.plan:[];const plan=Array.isArray(f[0])?f:Array.from({length:8},(_,w)=>[0,1,2].map(k=>f[w*3+k]??""));n[d.id]={...v,plan,id:d.id}});al=n;render()},e=>{console.error(e);toast("Error al leer tus alumnos")})}
 async function asegurarPerfil(nombre,club){const ref=doc(db,"entrenadores",me.uid);const p=await getDoc(ref);
   if(!p.exists())await setDoc(ref,{nombre:(nombre||me.email.split("@")[0]).slice(0,100),club:(club||"").slice(0,100),email:me.email,creado:serverTimestamp()})}
 let pendiente=null;

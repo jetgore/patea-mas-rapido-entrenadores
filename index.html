@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patea Más Rápido · Entrenadores</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: práctica, de club, directa al entrenador.
+   IDEA: la pizarra del dojang: lista de alumnos a la izquierda, ficha de entrenamiento a la derecha.
+   PICTURE: la cuadrícula de 8 semanas × 3 sesiones, que se va llenando de verde.
+   COLOUR and TYPE: azul marino del canal, amarillo de cinturón, rojo de tatami; Montserrat.
+   LAYOUT: barra de resumen del grupo, luego lista + ficha; en móvil se apilan. */
+:root{color-scheme:light dark;--bg:light-dark(#EEF0F3,#050d1f);--card:light-dark(#fff,#0b1a36);--ink:light-dark(#0F172A,#E2E8F0);--mute:light-dark(#64748B,#94A3B8);--line:light-dark(#D8DEE7,#1d2d4d);--navy:#071733;--y:#FACC15;--r:#DC2626;--g:#22C55E;--b:#38BDF8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:26px;font-weight:900;line-height:1.05}header h1 span{color:var(--y)}
+header p{margin:2px 0 0;color:#BAE6FD;font-size:14px;font-weight:600}
+.mode{font-size:13px;color:#94A3B8}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:800;cursor:pointer;background:var(--line);color:var(--ink)}
+button.pri{background:var(--y);color:#0F172A}button.red{background:var(--r);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px max(4vw,16px) 0}
+.sum div{background:var(--card);border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+.sum b{display:block;font-size:30px;font-weight:900;line-height:1.1}.sum small{color:var(--mute);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;padding:16px max(4vw,16px) 40px;max-width:1400px;margin:auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{min-height:36px;padding:0 12px;font-size:14px}.chip.on{background:var(--navy);color:#fff}
+.st{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;padding:10px;border-radius:12px;min-height:56px}
+.st:hover{background:var(--bg)}.st.on{background:var(--bg);outline:2px solid var(--y)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#0F172A;flex:none}
+.st .t{flex:1}.st .t div{font-weight:800}.st .t small{color:var(--mute);font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--g)}
+.lv1{background:#fff;border:2px solid #0F172A}.lv2{background:var(--y)}.lv3{background:var(--r);color:#fff}
+h2{margin:0;font-size:30px;font-weight:900;line-height:1.05}
+.tabs{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:6px}
+.grid .h{font-weight:800;font-size:14px;color:var(--mute);padding:4px}
+.cell{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.cell.done{background:light-dark(#DCFCE7,#0d3320);border-color:var(--g)}
+.cell textarea{min-height:64px;font-size:13px;padding:6px;border:0;background:transparent}
+.cell label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:13px;cursor:pointer;min-height:32px}
+.cell input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--g)}
+.wk{font-weight:900;padding:8px 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mute);font-weight:800;padding:6px}td{padding:6px;border-top:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.up{color:var(--g);font-weight:800}.down{color:var(--r);font-weight:800}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0}
+.row label{font-size:13px;font-weight:700;color:var(--mute)}
+.note{background:light-dark(#FEF9C3,#2b2508);border-left:5px solid var(--y);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+dialog{border:0;border-radius:16px;padding:20px;width:min(520px,92vw);background:var(--card);color:var(--ink)}dialog::backdrop{background:#0009}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--navy)}
+.lbox{width:min(420px,100%);background:var(--card);border-radius:20px;padding:28px;display:grid;gap:12px}
+.lbox h1{margin:0;font-size:34px;font-weight:900;line-height:1.05}.lbox h1 span{color:var(--r)}.lbox p{margin:0;color:var(--mute);font-size:14px}
+#suFields{display:grid;gap:12px}#suFields[hidden]{display:none}
+.lerr{color:var(--r);font-weight:700;font-size:14px;min-height:20px}.linit{color:var(--mute);font-size:13px}
+.lacts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+button.link{background:none;padding:0;min-height:36px;color:var(--b);font-weight:700;font-size:14px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.grid .h{display:none}.wk{padding-top:14px}}
+</style>
+</head>
+<body>
+<div id="loginView" class="login">
+  <form class="lbox" id="lf">
+    <h1>Patea <span>Más Rápido</span></h1>
+    <p>Plataforma gratuita para entrenadores: planes de 8 semanas por alumno, tests y progreso del grupo.</p>
+    <div id="suFields" hidden><input id="lnombre" placeholder="Tu nombre" autocomplete="name" maxlength="100"><input id="lclub" placeholder="Club o academia (opcional)" maxlength="100"></div>
+    <input type="email" id="lemail" placeholder="Correo electrónico" autocomplete="email" required>
+    <input type="password" id="lpass" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password" required minlength="6">
+    <button class="pri" id="lbtn" type="submit" disabled>Ingresar</button>
+    <div class="lerr" id="lerr" role="alert"></div>
+    <div class="lacts"><button type="button" class="link" id="lswap">¿No tienes cuenta? Crear una gratis</button><button type="button" class="link" id="lreset">Olvidé mi contraseña</button></div>
+    <div class="linit" id="linit">Conectando…</div>
+  </form>
+</div>
+<div id="appShell" hidden>
+<header>
+  <div><h1>Patea <span>Más Rápido</span> · Entrenadores</h1><p>Planes de 8 semanas por alumno, tests y progreso del grupo. Gratis.</p></div>
+  <div class="acts" style="margin:0"><span class="mode" id="mode"></span><button id="pw" title="Enviar correo para cambiar la contraseña">Contraseña</button><button id="out">Salir</button><button id="bk">Respaldo</button><button class="pri" id="add">+ Alumno</button></div>
+</header>
+<section class="sum" id="sum"></section>
+<main>
+  <aside class="panel">
+    <input id="q" placeholder="Buscar alumno" aria-label="Buscar alumno">
+    <div class="chips" id="fl"></div>
+    <div id="list"></div>
+  </aside>
+  <section class="panel" id="det"><div class="empty">Cargando…</div></section>
+</main>
+
+<dialog id="dlg"><form id="f" method="dialog">
+  <h2 id="dt" style="font-size:24px">Nuevo alumno</h2>
+  <div class="row"><div><label for="fn">Nombre</label><input id="fn" required></div><div><label for="fa">Edad</label><input id="fa" type="number" min="5" max="90"></div></div>
+  <div class="row"><div><label for="fb">Cinturón</label><input id="fb" placeholder="Ej.: verde"></div><div><label for="fl2">Nivel</label><select id="fl2"><option value="1">1 · Básico</option><option value="2">2 · Intermedio</option><option value="3">3 · Avanzado</option></select></div></div>
+  <label for="fo" style="font-size:13px;font-weight:700;color:var(--mute)">Notas (lesiones, objetivos, torneo…)</label><textarea id="fo"></textarea>
+  <p style="font-size:13px;color:var(--mute)">Al crear el alumno se carga el plan de su nivel. Después puedes editar cada sesión.</p>
+  <div class="acts"><button class="pri" id="fs" type="submit">Guardar</button><button type="button" id="fc">Cancelar</button></div>
+</form></dialog>
+
+<dialog id="bkd">
+  <h2 style="font-size:24px">Respaldo de datos</h2>
+  <p style="font-size:14px">Copia este texto y guárdalo en un lugar seguro. Para recuperar tus alumnos, pega un respaldo y pulsa Importar (los alumnos con el mismo id se reemplazan).</p>
+  <textarea id="bkt" style="min-height:180px;font-size:12px"></textarea>
+  <div class="acts"><button class="pri" id="bkc">Copiar</button><button id="bki">Importar</button><button id="bkx">Cerrar</button></div>
+</dialog>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

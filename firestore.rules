@@ -1,0 +1,64 @@
+rules_version = '2';
+
+// Reglas del proyecto Firebase de "Patea Más Rápido · Entrenadores".
+// Al publicar REEMPLAZAN a las reglas actuales: cualquier colección no listada queda bloqueada.
+// Usa un proyecto Firebase propio para esta plataforma (no el de solicitudes).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─────────────────────────────── Helpers
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/entrenadores/$(me()))
+        && get(/databases/$(database)/documents/entrenadores/$(me())).data.get('role', 'user') == 'admin';
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // ─────────────────────────────── entrenadores (perfil)
+    // Cada entrenador crea y edita su perfil; el rol solo se cambia desde la consola.
+    match /entrenadores/{uid} {
+      allow read: if signedIn() && (uid == me() || isAdmin());
+      allow create: if signedIn() && uid == me()
+        && request.resource.data.keys().hasOnly(['nombre', 'club', 'email', 'creado'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 100
+        && request.resource.data.club is string && request.resource.data.club.size() <= 100
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.creado == request.time;
+      allow update: if signedIn() && uid == me()
+        && changed().hasOnly(['nombre', 'club'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 100
+        && request.resource.data.club is string && request.resource.data.club.size() <= 100;
+      allow delete: if false;
+
+      // ─────────────────────────── alumnos del entrenador (privados)
+      match /alumnos/{id} {
+        allow read, delete: if signedIn() && uid == me();
+        allow create, update: if signedIn() && uid == me()
+          && request.resource.data.name is string && request.resource.data.name.size() <= 100
+          && request.resource.data.level in [1, 2, 3]
+          && request.resource.data.plan is list && request.resource.data.plan.size() == 8
+          && request.resource.data.done is list && request.resource.data.done.size() == 24
+          && request.resource.data.tests is list && request.resource.data.tests.size() <= 200;
+      }
+    }
+
+    // ─────────────────────────────── logs (auditoría)
+    // Solo se agregan entradas propias con la hora del servidor; nadie edita ni borra.
+    match /logs/{id} {
+      allow read: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.uid == me()
+        && request.resource.data.fecha == request.time
+        && request.resource.data.get('usuario', '') is string
+        && request.resource.data.get('usuario', '').size() <= 200
+        && request.resource.data.get('accion', '') is string
+        && request.resource.data.get('accion', '').size() <= 60
+        && request.resource.data.get('detalle', '') is string
+        && request.resource.data.get('detalle', '').size() <= 2000;
+      allow update, delete: if false;
+    }
+  }
+}

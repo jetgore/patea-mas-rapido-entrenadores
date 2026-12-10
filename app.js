@@ -1,7 +1,7 @@
 // Patea Más Rápido · Entrenadores — mismo formato que solicitudes2.0:
 // Firebase 10.12 (gstatic), cuentas con correo y contraseña, Firestore y registro en "logs".
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, addDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 
@@ -35,19 +35,25 @@ const alumnosCol=()=>collection(db,"entrenadores",me.uid,"alumnos");
 function registrarLog(accion,detalle){if(!db||!me)return;addDoc(collection(db,"logs"),{usuario:me.email||me.uid,uid:me.uid,accion,detalle:String(detalle).slice(0,2000),fecha:serverTimestamp()}).catch(e=>console.error("Error log:",e))}
 const save=async(s,accion="Guardar alumno")=>{al[s.id]=s;render();try{await setDoc(doc(alumnosCol(),s.id),{...JSON.parse(JSON.stringify(s)),plan:s.plan.flat().map(String)});registrarLog(accion,s.name)}catch(e){console.error(e);toast("No se pudo guardar: revisa tu conexión")}};
 const remove=async id=>{const n=al[id]?.name;delete al[id];if(sel===id)sel=null;render();try{await deleteDoc(doc(alumnosCol(),id));registrarLog("Borrar alumno",n)}catch(e){toast("No se pudo borrar")}};
-function mostrarLogin(){$("loginView").hidden=false;$("appShell").hidden=true}
-function mostrarApp(){$("loginView").hidden=true;$("appShell").hidden=false;$("mode").textContent=me.email}
+function mostrarLogin(){$("loginView").hidden=false;$("appShell").hidden=true;$("pendView").hidden=true}
+function mostrarApp(){$("loginView").hidden=true;$("pendView").hidden=true;$("appShell").hidden=false;$("mode").textContent=me.email}
+function mostrarPendiente(){$("loginView").hidden=true;$("appShell").hidden=true;$("pendView").hidden=false;$("pendMail").textContent=me.email}
 function suscribir(){if(unsub)unsub();$("det").innerHTML='<div class="empty">Cargando tus alumnos…</div>';
   unsub=onSnapshot(alumnosCol(),sn=>{const n={};sn.forEach(d=>{const v=d.data();const f=Array.isArray(v.plan)?v.plan:[];const plan=Array.isArray(f[0])?f:Array.from({length:8},(_,w)=>[0,1,2].map(k=>f[w*3+k]??""));n[d.id]={...v,plan,id:d.id}});al=n;render()},e=>{console.error(e);toast("Error al leer tus alumnos")})}
-async function asegurarPerfil(nombre,club){const ref=doc(db,"entrenadores",me.uid);const p=await getDoc(ref);
-  if(!p.exists())await setDoc(ref,{nombre:(nombre||me.email.split("@")[0]).slice(0,100),club:(club||"").slice(0,100),email:me.email,creado:serverTimestamp()})}
+// Devuelve el perfil (lo crea si no existe). La cuenta queda pendiente hasta que el admin la apruebe.
+async function asegurarPerfil(nombre,club,compra){const ref=doc(db,"entrenadores",me.uid);let p=await getDoc(ref);
+  if(!p.exists()){await setDoc(ref,{nombre:(nombre||me.email.split("@")[0]).slice(0,100),club:(club||"").slice(0,100),compra:(compra||"").slice(0,100),email:me.email,creado:serverTimestamp()});registrarLog("Solicitar cuenta",compra||"");p=await getDoc(ref)}
+  return p.data()||{}}
+async function entrar(){let perfil={};try{perfil=await asegurarPerfil(pendiente?.nombre,pendiente?.club,pendiente?.compra)}catch(e){console.error(e)}pendiente=null;
+  const admin=perfil.role==="admin";$("adm").hidden=!admin;
+  if(admin||perfil.aprobado===true){mostrarApp();suscribir()}else mostrarPendiente()}
 let pendiente=null;
 try{
   app=getApps().length?getApp():initializeApp(FIREBASE_CONFIG);
   db=getFirestore(app);auth=getAuth(app);
   await setPersistence(auth,browserLocalPersistence);
   onAuthStateChanged(auth,async u=>{
-    if(u){me=u;try{await asegurarPerfil(pendiente?.nombre,pendiente?.club)}catch(e){console.error(e)}pendiente=null;mostrarApp();suscribir()}
+    if(u){me=u;await entrar()}
     else{if(unsub)unsub();unsub=null;me=null;al={};sel=null;mostrarLogin()}});
   $("lbtn").disabled=false;$("linit").textContent="";
 }catch(e){$("linit").textContent="Error al conectar: "+e.message+". Revisa firebase-config.js."}
@@ -55,14 +61,33 @@ const ERR={"auth/email-already-in-use":"Ese correo ya tiene una cuenta. Ingresa 
 $("lswap").onclick=()=>{signup=!signup;$("suFields").hidden=!signup;$("lbtn").textContent=signup?"Crear cuenta gratis":"Ingresar";$("lswap").textContent=signup?"¿Ya tienes cuenta? Ingresar":"¿No tienes cuenta? Crear una gratis";$("lpass").autocomplete=signup?"new-password":"current-password";$("lerr").textContent=""};
 $("lf").onsubmit=async e=>{e.preventDefault();const em=$("lemail").value.trim(),pw=$("lpass").value,btn=$("lbtn");$("lerr").textContent="";
   if(signup&&!$("lnombre").value.trim())return $("lerr").textContent="Escribe tu nombre.";
+  if(signup&&!$("lcompra").value.trim())return $("lerr").textContent="Escribe tu código de compra de Hotmart.";
   btn.disabled=true;const t=btn.textContent;btn.textContent=signup?"Creando cuenta…":"Ingresando…";
-  try{if(signup){pendiente={nombre:$("lnombre").value.trim(),club:$("lclub").value.trim()};await createUserWithEmailAndPassword(auth,em,pw)}else await signInWithEmailAndPassword(auth,em,pw)}
+  try{if(signup){pendiente={nombre:$("lnombre").value.trim(),club:$("lclub").value.trim(),compra:$("lcompra").value.trim()};await createUserWithEmailAndPassword(auth,em,pw)}else await signInWithEmailAndPassword(auth,em,pw)}
   catch(er){pendiente=null;$("lerr").textContent=ERR[er.code]||(signup?"No se pudo crear la cuenta.":"Correo o contraseña incorrectos.")}
   btn.disabled=false;btn.textContent=t};
 $("lreset").onclick=async()=>{const em=$("lemail").value.trim();if(!em)return $("lerr").textContent="Escribe tu correo arriba y vuelve a pulsar.";
   try{await sendPasswordResetEmail(auth,em);$("lerr").textContent="";toast("Te enviamos un correo para restablecer la contraseña")}catch(e){$("lerr").textContent=ERR[e.code]||"No se pudo enviar el correo."}};
 $("pw").onclick=async()=>{try{await sendPasswordResetEmail(auth,me.email);toast("Correo enviado a "+me.email)}catch(e){toast("No se pudo enviar el correo")}};
 $("out").onclick=()=>signOut(auth);
+$("pendOut").onclick=()=>signOut(auth);
+$("pendRe").onclick=()=>entrar();
+
+/* --- admin: aprobar cuentas tras verificar la compra en Hotmart --- */
+const fecha=t=>t?.toDate?t.toDate().toLocaleDateString("es-CL"):"";
+async function cargarCuentas(){const box=$("admList");box.innerHTML='<div class="empty">Cargando…</div>';
+  try{const sn=await getDocs(collection(db,"entrenadores"));const L=[];sn.forEach(d=>L.push({id:d.id,...d.data()}));
+    L.sort((a,b)=>(a.aprobado===true)-(b.aprobado===true)||(b.creado?.seconds||0)-(a.creado?.seconds||0));
+    box.innerHTML=L.map(c=>`<div class="panel" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <div><b>${esc(c.nombre)}</b> ${c.role==="admin"?"(admin)":""}<br><span style="font-size:13px">${esc(c.email)}${c.club?" · "+esc(c.club):""} · ${fecha(c.creado)}</span><br>
+      <span style="font-size:13px">Compra: <b>${esc(c.compra||"—")}</b> · ${c.aprobado===true?"✅ Aprobada":"⏳ Pendiente"}</span></div>
+      ${c.role==="admin"?"":`<button data-ap="${esc(c.id)}" data-v="${c.aprobado===true?0:1}" class="${c.aprobado===true?"":"pri"}">${c.aprobado===true?"Quitar acceso":"Aprobar"}</button>`}</div>`).join("")||'<div class="empty">Sin cuentas</div>';
+  }catch(e){console.error(e);box.innerHTML='<div class="empty">No se pudieron leer las cuentas</div>'}}
+$("adm").onclick=()=>{$("admd").showModal();cargarCuentas()};
+$("admx").onclick=()=>$("admd").close();
+$("admList").onclick=async e=>{const b=e.target.closest("[data-ap]");if(!b)return;const v=b.dataset.v==="1";b.disabled=true;
+  try{await updateDoc(doc(db,"entrenadores",b.dataset.ap),{aprobado:v,aprobadoEn:serverTimestamp()});registrarLog(v?"Aprobar cuenta":"Quitar acceso",b.dataset.ap);toast(v?"Cuenta aprobada":"Acceso quitado");cargarCuentas()}
+  catch(er){console.error(er);toast("No se pudo cambiar la cuenta");b.disabled=false}};
 
 /* --- cálculos --- */
 const doneN=s=>(s.done||[]).filter(Boolean).length;

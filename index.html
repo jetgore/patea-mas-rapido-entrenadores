@@ -75,20 +75,29 @@ button.link{background:none;padding:0;min-height:36px;color:var(--b);font-weight
 <div id="loginView" class="login">
   <form class="lbox" id="lf">
     <h1>Patea <span>Más Rápido</span></h1>
-    <p>Plataforma gratuita para entrenadores: planes de 8 semanas por alumno, tests y progreso del grupo.</p>
-    <div id="suFields" hidden><input id="lnombre" placeholder="Tu nombre" autocomplete="name" maxlength="100"><input id="lclub" placeholder="Club o academia (opcional)" maxlength="100"></div>
+    <p>Plataforma exclusiva para quienes compraron el curso <b>Patea Más Rápido</b> en Hotmart: planes de 8 semanas por alumno, tests y progreso del grupo.</p>
+    <div id="suFields" hidden><input id="lnombre" placeholder="Tu nombre" autocomplete="name" maxlength="100"><input id="lclub" placeholder="Club o academia (opcional)" maxlength="100"><input id="lcompra" placeholder="Código de compra de Hotmart (ej.: HP1234567890)" maxlength="100"><small style="color:var(--mute);font-size:12px">Lo encuentras en el correo de confirmación de Hotmart. Revisamos la compra y activamos tu cuenta a mano.</small></div>
     <input type="email" id="lemail" placeholder="Correo electrónico" autocomplete="email" required>
     <input type="password" id="lpass" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password" required minlength="6">
     <button class="pri" id="lbtn" type="submit" disabled>Ingresar</button>
     <div class="lerr" id="lerr" role="alert"></div>
-    <div class="lacts"><button type="button" class="link" id="lswap">¿No tienes cuenta? Crear una gratis</button><button type="button" class="link" id="lreset">Olvidé mi contraseña</button></div>
+    <div class="lacts"><button type="button" class="link" id="lswap">¿Compraste el curso? Crear cuenta</button><button type="button" class="link" id="lreset">Olvidé mi contraseña</button></div>
     <div class="linit" id="linit">Conectando…</div>
   </form>
+</div>
+<div id="pendView" class="login" hidden>
+  <div class="lbox">
+    <h1>Patea <span>Más Rápido</span></h1>
+    <h2 style="font-size:22px">Tu cuenta está en revisión</h2>
+    <p>Estamos verificando tu compra del curso <b>Patea Más Rápido</b> en Hotmart. Cuando la confirmemos, tu cuenta se activará y podrás entrar con <b id="pendMail"></b>.</p>
+    <p style="font-size:14px;color:var(--mute)">Si no la has comprado, puedes hacerlo en Hotmart y escribirnos por Instagram a @cienciaydeportereal con tu código de compra.</p>
+    <div class="lacts"><button type="button" class="pri" id="pendRe">Ya me aprobaron: volver a revisar</button><button type="button" id="pendOut">Salir</button></div>
+  </div>
 </div>
 <div id="appShell" hidden>
 <header>
   <div><h1>Patea <span>Más Rápido</span> · Entrenadores</h1><p>Planes de 8 semanas por alumno, tests y progreso del grupo. Gratis.</p></div>
-  <div class="acts" style="margin:0"><span class="mode" id="mode"></span><button id="pw" title="Enviar correo para cambiar la contraseña">Contraseña</button><button id="out">Salir</button><button id="bk">Respaldo</button><button class="pri" id="add">+ Alumno</button></div>
+  <div class="acts" style="margin:0"><span class="mode" id="mode"></span><button id="pw" title="Enviar correo para cambiar la contraseña">Contraseña</button><button id="out">Salir</button><button id="bk">Respaldo</button><button id="adm" hidden>Cuentas</button><button class="pri" id="add">+ Alumno</button></div>
 </header>
 <section class="sum" id="sum"></section>
 <main>
@@ -108,6 +117,13 @@ button.link{background:none;padding:0;min-height:36px;color:var(--b);font-weight
   <p style="font-size:13px;color:var(--mute)">Al crear el alumno se carga el plan de su nivel. Después puedes editar cada sesión.</p>
   <div class="acts"><button class="pri" id="fs" type="submit">Guardar</button><button type="button" id="fc">Cancelar</button></div>
 </form></dialog>
+
+<dialog id="admd" style="max-width:720px;width:95vw">
+  <h2 style="font-size:24px">Cuentas de entrenadores</h2>
+  <p style="font-size:14px">Verifica el código de compra en Hotmart (Ventas → buscar por código o correo) y luego aprueba la cuenta.</p>
+  <div id="admList" style="display:grid;gap:10px;max-height:60vh;overflow:auto"></div>
+  <div class="acts"><button id="admx">Cerrar</button></div>
+</dialog>
 
 <dialog id="bkd">
   <h2 style="font-size:24px">Respaldo de datos</h2>

@@ -5,78 +5,130 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Patea Más Rápido · Entrenadores</title>
 
+<meta name="description" content="Plataforma para entrenadores del curso Patea Más Rápido: plan de 8 semanas por alumno, sesiones hechas y tests de velocidad de patada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Montserrat:wght@800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: práctica, de club, directa al entrenador.
-   IDEA: la pizarra del dojang: lista de alumnos a la izquierda, ficha de entrenamiento a la derecha.
-   PICTURE: la cuadrícula de 8 semanas × 3 sesiones, que se va llenando de verde.
-   COLOUR and TYPE: azul marino del canal, amarillo de cinturón, rojo de tatami; Montserrat.
-   LAYOUT: barra de resumen del grupo, luego lista + ficha; en móvil se apilan. */
-:root{color-scheme:light dark;--bg:light-dark(#EEF0F3,#050d1f);--card:light-dark(#fff,#0b1a36);--ink:light-dark(#0F172A,#E2E8F0);--mute:light-dark(#64748B,#94A3B8);--line:light-dark(#D8DEE7,#1d2d4d);--navy:#071733;--y:#FACC15;--r:#DC2626;--g:#22C55E;--b:#38BDF8}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Hallmark · v2.0.0 · audit-redesign · app screen · theme: custom (club, serio y amigable) · signature: la cuadrícula de 8 semanas que se llena de verde */
+/* critique: menos gritos (un peso de título, un color de acción), papel cálido por defecto, rojo solo para borrar y errores, niveles como franja de cinturón */
+:root{
+  color-scheme:light;
+  --paper:oklch(97.5% .008 85);--card:oklch(99.5% .004 85);--sunk:oklch(95.5% .01 85);
+  --ink:oklch(24% .035 258);--mute:oklch(47% .03 258);--line:oklch(89% .012 85);--line-strong:oklch(80% .02 258);
+  --navy:oklch(30% .07 262);--brand:oklch(30% .07 262);--navy-soft:oklch(93% .025 262);--on-navy:oklch(98% .005 262);
+  --act:oklch(84% .16 88);--act-press:oklch(78% .16 85);--on-act:oklch(24% .035 258);
+  --ok:oklch(56% .14 150);--ok-soft:oklch(95% .045 150);
+  --bad:oklch(48% .19 27);--bad-soft:oklch(95% .03 27);
+  --focus:oklch(52% .15 245);--glass:oklch(100% 0 0 / .3);--glass-1:oklch(100% 0 0 / .08);--glass-2:oklch(100% 0 0 / .12);--shadow:oklch(20% .03 258 / .18);--shadow-soft:oklch(20% .03 258 / .08);--scrim:oklch(20% .03 258 / .55);
+  --belt1:oklch(99% .005 85);--belt2:oklch(84% .16 88);--belt3:oklch(56% .19 27);
+  --font-body:"Atkinson Hyperlegible Next",system-ui,sans-serif;--font-brand:Montserrat,system-ui,sans-serif;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;
+}
+@media(prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --paper:oklch(19% .025 262);--card:oklch(23% .03 262);--sunk:oklch(21% .028 262);
+  --ink:oklch(94% .01 262);--mute:oklch(74% .025 262);--line:oklch(32% .03 262);--line-strong:oklch(42% .035 262);
+  --navy-soft:oklch(30% .05 262);--brand:oklch(88% .06 250);--focus:oklch(76% .12 245);--ok-soft:oklch(30% .06 150);--bad-soft:oklch(30% .06 27);--belt1:oklch(94% .01 262)}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--navy);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-header h1{margin:0;font-size:26px;font-weight:900;line-height:1.05}header h1 span{color:var(--y)}
-header p{margin:2px 0 0;color:#BAE6FD;font-size:14px;font-weight:600}
-.mode{font-size:13px;color:#94A3B8}
-button,input,select,textarea{font:inherit;font-size:16px}
-button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:800;cursor:pointer;background:var(--line);color:var(--ink)}
-button.pri{background:var(--y);color:#0F172A}button.red{background:var(--r);color:#fff}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--b);outline-offset:2px}
-input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink)}
-textarea{min-height:70px;resize:vertical}
-.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px max(4vw,16px) 0}
-.sum div{background:var(--card);border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
-.sum b{display:block;font-size:30px;font-weight:900;line-height:1.1}.sum small{color:var(--mute);font-weight:600}
-main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;padding:16px max(4vw,16px) 40px;max-width:1400px;margin:auto}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.chip{min-height:36px;padding:0 12px;font-size:14px}.chip.on{background:var(--navy);color:#fff}
-.st{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;padding:10px;border-radius:12px;min-height:56px}
-.st:hover{background:var(--bg)}.st.on{background:var(--bg);outline:2px solid var(--y)}
-.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#0F172A;flex:none}
-.st .t{flex:1}.st .t div{font-weight:800}.st .t small{color:var(--mute);font-weight:600}
-.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--g)}
-.lv1{background:#fff;border:2px solid #0F172A}.lv2{background:var(--y)}.lv3{background:var(--r);color:#fff}
-h2{margin:0;font-size:30px;font-weight:900;line-height:1.05}
-.tabs{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
-.grid{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:6px}
-.grid .h{font-weight:800;font-size:14px;color:var(--mute);padding:4px}
-.cell{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
-.cell.done{background:light-dark(#DCFCE7,#0d3320);border-color:var(--g)}
-.cell textarea{min-height:64px;font-size:13px;padding:6px;border:0;background:transparent}
-.cell label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:13px;cursor:pointer;min-height:32px}
-.cell input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--g)}
-.wk{font-weight:900;padding:8px 4px}
-table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mute);font-weight:800;padding:6px}td{padding:6px;border-top:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
-.up{color:var(--g);font-weight:800}.down{color:var(--r);font-weight:800}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:8px 0}
-.row label{font-size:13px;font-weight:700;color:var(--mute)}
-.note{background:light-dark(#FEF9C3,#2b2508);border-left:5px solid var(--y);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
-.empty{text-align:center;padding:40px 10px;color:var(--mute)}
-dialog{border:0;border-radius:16px;padding:20px;width:min(520px,92vw);background:var(--card);color:var(--ink)}dialog::backdrop{background:#0009}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--navy)}
-.lbox{width:min(420px,100%);background:var(--card);border-radius:20px;padding:28px;display:grid;gap:12px}
-.lbox h1{margin:0;font-size:34px;font-weight:900;line-height:1.05}.lbox h1 span{color:var(--r)}.lbox p{margin:0;color:var(--mute);font-size:14px}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--font-body)}
+h1,h2,h3{text-wrap:balance;overflow-wrap:break-word}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;border:1px solid var(--line-strong);border-radius:var(--r-md);padding:0 16px;font-weight:600;cursor:pointer;background:var(--card);color:var(--ink);transition:background-color .15s,border-color .15s,transform .1s;white-space:nowrap}
+button:hover{background:var(--sunk)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button.pri{background:var(--act);border-color:var(--act);color:var(--on-act);font-weight:700}
+button.pri:hover{background:var(--act-press);border-color:var(--act-press)}
+button.red{background:var(--card);border-color:var(--bad);color:var(--bad)}button.red:hover{background:var(--bad-soft)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;transition:none}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:8px 12px;background:var(--card);color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+/* encabezado */
+header{background:var(--navy);color:var(--on-navy)}
+.hd{max-width:1360px;margin:auto;padding:16px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{margin:0;font:800 22px/1.1 var(--font-brand);letter-spacing:-.01em}
+.hd p{margin:4px 0 0;font-size:15px;opacity:.85}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.hd .acts{margin:0}
+.menu{position:relative}
+.menu summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border:1px solid var(--glass);border-radius:var(--r-md);cursor:pointer;font-weight:600}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover{background:var(--glass-1)}
+.menu[open] summary{background:var(--glass-2)}
+.menu .pop{position:absolute;right:0;top:calc(100% + 8px);z-index:5;width:240px;background:var(--card);color:var(--ink);border-radius:var(--r-md);padding:8px;display:grid;gap:4px;box-shadow:0 12px 32px var(--shadow)}
+.menu .pop .mail{font-size:14px;color:var(--mute);padding:4px 8px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;overflow-wrap:anywhere}
+.menu .pop button{border:0;justify-content:flex-start;text-align:left;width:100%}
+/* resumen */
+.sum{max-width:1360px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:20px max(4vw,16px) 0}
+.sum div{padding:4px 20px;border-left:1px solid var(--line)}.sum div:first-child{border-left:0;padding-left:0}
+.sum b{display:block;font-size:32px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.sum small{color:var(--mute);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;padding:20px max(4vw,16px) 48px;max-width:1360px;margin:auto;align-items:start}
+.panel{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+/* lista */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{min-height:36px;padding:0 12px;font-size:15px;border-radius:999px}
+.chip.on{background:var(--navy);border-color:var(--navy);color:var(--on-navy)}
+.st{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;padding:12px;border-radius:var(--r-md);min-height:64px;white-space:normal}
+.st:hover{background:var(--sunk)}
+.st.on{background:var(--navy-soft);border-color:var(--line-strong)}
+.av{width:8px;align-self:stretch;border-radius:4px;flex:none;border:1px solid var(--line-strong)}
+.lv1{background:var(--belt1)}.lv2{background:var(--belt2);border-color:var(--belt2)}.lv3{background:var(--belt3);border-color:var(--belt3)}
+.st .t{flex:1}.st .t div{font-weight:600}
+.st .t small{color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.bar{height:6px;background:var(--sunk);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok)}
+.tag{color:var(--ok);font-weight:700}
+/* ficha */
+h2{margin:0;font-size:28px;font-weight:700;line-height:1.15}
+.meta{color:var(--mute);margin-top:4px}
+.tabs{display:flex;gap:8px;margin:20px 0 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.grid{display:grid;grid-template-columns:72px repeat(3,minmax(0,1fr));gap:8px}
+.grid .h{font-weight:600;font-size:14px;color:var(--mute);padding:4px}
+.cell{border:1px solid var(--line);border-radius:var(--r-md);padding:8px;font-size:15px;line-height:1.4;display:flex;flex-direction:column;gap:4px;background:var(--card);transition:background-color .2s,border-color .2s}
+.cell.done{background:var(--ok-soft);border-color:var(--ok)}
+.cell textarea{min-height:88px;font-size:15px;padding:4px;border:0;background:transparent}
+.cell label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;cursor:pointer;min-height:36px;color:var(--mute)}
+.cell.done label{color:var(--ok)}
+.cell input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--ok)}
+.wk{font-weight:700;padding:12px 4px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;color:var(--mute);font-weight:600;padding:8px;font-size:14px}td{padding:8px;border-top:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.up{color:var(--ok);font-weight:700}.down{color:var(--bad);font-weight:700}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:8px 0}
+.row label{font-size:14px;font-weight:600;color:var(--mute)}
+.note{background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 16px;font-size:15px;margin:12px 0}
+.note.ok{background:var(--ok-soft);border-color:var(--ok)}
+.empty{text-align:center;padding:40px 12px;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;width:min(520px,92vw);background:var(--card);color:var(--ink)}dialog::backdrop{background:var(--scrim)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:var(--on-navy);padding:12px 20px;border-radius:var(--r-md);font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+/* login y espera */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--paper)}
+.lbox{width:min(440px,100%);background:var(--card);border-radius:20px;padding:32px;display:grid;gap:12px;box-shadow:0 16px 48px var(--shadow-soft)}
+.lbox .brand{font-size:28px;color:var(--brand)}
+.lbox h2{font-size:22px}
+.lbox p{margin:0;color:var(--mute);font-size:15px}
+.steps{margin:4px 0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:flex-start;counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--sunk);border:1px solid var(--line-strong)}
+.steps li.done::before{content:"✓";background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.steps li.now::before{background:var(--act);border-color:var(--act);color:var(--on-act)}
 #suFields{display:grid;gap:12px}#suFields[hidden]{display:none}
-.lerr{color:var(--r);font-weight:700;font-size:14px;min-height:20px}.linit{color:var(--mute);font-size:13px}
-.lacts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
-button.link{background:none;padding:0;min-height:36px;color:var(--b);font-weight:700;font-size:14px}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.grid .h{display:none}.wk{padding-top:14px}}
+.hint{color:var(--mute);font-size:14px}
+.lerr{color:var(--bad);font-weight:600;font-size:15px;min-height:20px}.linit{color:var(--mute);font-size:14px}
+.lacts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+button.link{background:none;border:0;padding:0;min-height:36px;color:var(--focus);font-weight:600;font-size:15px;white-space:normal;text-align:left}
+button.link:hover{text-decoration:underline;background:none}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.sum div:nth-child(3){border-left:0;padding-left:0}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.grid .h{display:none}.wk{padding-top:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="loginView" class="login">
   <form class="lbox" id="lf">
-    <h1>Patea <span>Más Rápido</span></h1>
-    <p>Plataforma exclusiva para quienes compraron el curso <b>Patea Más Rápido</b> en Hotmart: planes de 8 semanas por alumno, tests y progreso del grupo.</p>
-    <div id="suFields" hidden><input id="lnombre" placeholder="Tu nombre" autocomplete="name" maxlength="100"><input id="lclub" placeholder="Club o academia (opcional)" maxlength="100"><input id="lcompra" placeholder="Código de compra de Hotmart (ej.: HP1234567890)" maxlength="100"><small style="color:var(--mute);font-size:12px">Lo encuentras en el correo de confirmación de Hotmart. Revisamos la compra y activamos tu cuenta a mano.</small></div>
+    <h1 class="brand">Patea Más Rápido</h1>
+    <p><b>Hola, entrenador.</b> Entra para ver a tu grupo. Plataforma exclusiva para quienes compraron el curso <b>Patea Más Rápido</b> en Hotmart: planes de 8 semanas por alumno, tests y progreso del grupo.</p>
+    <div id="suFields" hidden><input id="lnombre" placeholder="Tu nombre" autocomplete="name" maxlength="100"><input id="lclub" placeholder="Club o academia (opcional)" maxlength="100"><input id="lcompra" placeholder="Código de compra de Hotmart (ej.: HP1234567890)" maxlength="100"><small class="hint">Lo encuentras en el correo de confirmación de Hotmart. Revisamos la compra y activamos tu cuenta a mano.</small></div>
     <input type="email" id="lemail" placeholder="Correo electrónico" autocomplete="email" required>
     <input type="password" id="lpass" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password" required minlength="6">
     <button class="pri" id="lbtn" type="submit" disabled>Ingresar</button>
@@ -87,18 +139,27 @@ button.link{background:none;padding:0;min-height:36px;color:var(--b);font-weight
 </div>
 <div id="pendView" class="login" hidden>
   <div class="lbox">
-    <h1>Patea <span>Más Rápido</span></h1>
-    <h2 style="font-size:22px">Tu cuenta está en revisión</h2>
-    <p>Estamos verificando tu compra del curso <b>Patea Más Rápido</b> en Hotmart. Cuando la confirmemos, tu cuenta se activará y podrás entrar con <b id="pendMail"></b>.</p>
-    <p style="font-size:14px;color:var(--mute)">Si no la has comprado, puedes hacerlo en Hotmart y escribirnos por Instagram a @cienciaydeportereal con tu código de compra.</p>
+    <h1 class="brand">Patea Más Rápido</h1>
+    <h2>Tu cuenta está en revisión</h2>
+    <ol class="steps"><li class="done">Creaste tu cuenta con <b id="pendMail"></b></li><li class="now">Revisamos tu compra del curso en Hotmart</li><li>Tu cuenta se activa y entras a tu grupo</li></ol>
+    <p>Si no la has comprado, puedes hacerlo en Hotmart y escribirnos por Instagram a @cienciaydeportereal con tu código de compra.</p>
     <div class="lacts"><button type="button" class="pri" id="pendRe">Ya me aprobaron: volver a revisar</button><button type="button" id="pendOut">Salir</button></div>
   </div>
 </div>
 <div id="appShell" hidden>
-<header>
-  <div><h1>Patea <span>Más Rápido</span> · Entrenadores</h1><p>Planes de 8 semanas por alumno, tests y progreso del grupo. Gratis.</p></div>
-  <div class="acts" style="margin:0"><span class="mode" id="mode"></span><button id="pw" title="Enviar correo para cambiar la contraseña">Contraseña</button><button id="out">Salir</button><button id="bk">Respaldo</button><button id="adm" hidden>Cuentas</button><button class="pri" id="add">+ Alumno</button></div>
-</header>
+<header><div class="hd">
+  <div><h1 class="brand">Patea Más Rápido</h1><p>Entrenadores: plan de 8 semanas, sesiones y tests de tu grupo</p></div>
+  <div class="acts">
+    <details class="menu"><summary>Mi cuenta</summary><div class="pop">
+      <div class="mail" id="mode"></div>
+      <button id="adm" hidden>Aprobar cuentas</button>
+      <button id="bk">Respaldo de datos</button>
+      <button id="pw">Cambiar contraseña</button>
+      <button id="out">Salir</button>
+    </div></details>
+    <button class="pri" id="add">+ Alumno</button>
+  </div>
+</div></header>
 <section class="sum" id="sum"></section>
 <main>
   <aside class="panel">
@@ -110,23 +171,23 @@ button.link{background:none;padding:0;min-height:36px;color:var(--b);font-weight
 </main>
 
 <dialog id="dlg"><form id="f" method="dialog">
-  <h2 id="dt" style="font-size:24px">Nuevo alumno</h2>
+  <h2 id="dt">Nuevo alumno</h2>
   <div class="row"><div><label for="fn">Nombre</label><input id="fn" required></div><div><label for="fa">Edad</label><input id="fa" type="number" min="5" max="90"></div></div>
-  <div class="row"><div><label for="fb">Cinturón</label><input id="fb" placeholder="Ej.: verde"></div><div><label for="fl2">Nivel</label><select id="fl2"><option value="1">1 · Básico</option><option value="2">2 · Intermedio</option><option value="3">3 · Avanzado</option></select></div></div>
-  <label for="fo" style="font-size:13px;font-weight:700;color:var(--mute)">Notas (lesiones, objetivos, torneo…)</label><textarea id="fo"></textarea>
-  <p style="font-size:13px;color:var(--mute)">Al crear el alumno se carga el plan de su nivel. Después puedes editar cada sesión.</p>
+  <div class="row"><div><label for="fb">Cinturón</label><input id="fb" placeholder="Ej.: verde"></div><div><label for="fl2">Nivel</label><select id="fl2"><option value="1">Nivel 1: Básico</option><option value="2">Nivel 2: Intermedio</option><option value="3">Nivel 3: Avanzado</option></select></div></div>
+  <label for="fo" class="hint">Notas (lesiones, objetivos, torneo…)</label><textarea id="fo"></textarea>
+  <p class="hint">Al crear el alumno se carga el plan de su nivel. Después puedes editar cada sesión.</p>
   <div class="acts"><button class="pri" id="fs" type="submit">Guardar</button><button type="button" id="fc">Cancelar</button></div>
 </form></dialog>
 
 <dialog id="admd" style="max-width:720px;width:95vw">
-  <h2 style="font-size:24px">Cuentas de entrenadores</h2>
+  <h2>Cuentas de entrenadores</h2>
   <p style="font-size:14px">Verifica el código de compra en Hotmart (Ventas → buscar por código o correo) y luego aprueba la cuenta.</p>
   <div id="admList" style="display:grid;gap:10px;max-height:60vh;overflow:auto"></div>
   <div class="acts"><button id="admx">Cerrar</button></div>
 </dialog>
 
 <dialog id="bkd">
-  <h2 style="font-size:24px">Respaldo de datos</h2>
+  <h2>Respaldo de datos</h2>
   <p style="font-size:14px">Copia este texto y guárdalo en un lugar seguro. Para recuperar tus alumnos, pega un respaldo y pulsa Importar (los alumnos con el mismo id se reemplazan).</p>
   <textarea id="bkt" style="min-height:180px;font-size:12px"></textarea>
   <div class="acts"><button class="pri" id="bkc">Copiar</button><button id="bki">Importar</button><button id="bkx">Cerrar</button></div>

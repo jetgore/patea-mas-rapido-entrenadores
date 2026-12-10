@@ -70,6 +70,7 @@ $("lreset").onclick=async()=>{const em=$("lemail").value.trim();if(!em)return $(
   try{await sendPasswordResetEmail(auth,em);$("lerr").textContent="";toast("Te enviamos un correo para restablecer la contraseña")}catch(e){$("lerr").textContent=ERR[e.code]||"No se pudo enviar el correo."}};
 $("pw").onclick=async()=>{try{await sendPasswordResetEmail(auth,me.email);toast("Correo enviado a "+me.email)}catch(e){toast("No se pudo enviar el correo")}};
 $("out").onclick=()=>signOut(auth);
+document.querySelector(".menu .pop").addEventListener("click",()=>document.querySelector(".menu").open=false);
 $("pendOut").onclick=()=>signOut(auth);
 $("pendRe").onclick=()=>entrar();
 
@@ -79,8 +80,8 @@ async function cargarCuentas(){const box=$("admList");box.innerHTML='<div class=
   try{const sn=await getDocs(collection(db,"entrenadores"));const L=[];sn.forEach(d=>L.push({id:d.id,...d.data()}));
     L.sort((a,b)=>(a.aprobado===true)-(b.aprobado===true)||(b.creado?.seconds||0)-(a.creado?.seconds||0));
     box.innerHTML=L.map(c=>`<div class="panel" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-      <div><b>${esc(c.nombre)}</b> ${c.role==="admin"?"(admin)":""}<br><span style="font-size:13px">${esc(c.email)}${c.club?" · "+esc(c.club):""} · ${fecha(c.creado)}</span><br>
-      <span style="font-size:13px">Compra: <b>${esc(c.compra||"—")}</b> · ${c.role==="admin"?"👑 Admin":c.aprobado===true?"✅ Aprobada":"⏳ Pendiente"}</span></div>
+      <div><b>${esc(c.nombre)}</b> <br><span class="hint">${esc(c.email)}${c.club?", "+esc(c.club):""}. Registro: ${fecha(c.creado)}</span><br>
+      <span class="hint">Código de compra: <b>${esc(c.compra||"no indicado")}</b>. Estado: <b>${c.role==="admin"?"administrador":c.aprobado===true?"aprobada":"pendiente"}</b></span></div>
       ${c.role==="admin"?"":`<button data-ap="${esc(c.id)}" data-v="${c.aprobado===true?0:1}" class="${c.aprobado===true?"":"pri"}">${c.aprobado===true?"Quitar acceso":"Aprobar"}</button>`}</div>`).join("")||'<div class="empty">Sin cuentas</div>';
   }catch(e){console.error(e);box.innerHTML='<div class="empty">No se pudieron leer las cuentas</div>'}}
 $("adm").onclick=()=>{$("admd").showModal();cargarCuentas()};
@@ -100,18 +101,18 @@ const canUp=s=>s.level<3&&doneN(s)>=20&&(delta(s,"k10")>0||delta(s,"cad")>0);
 function render(){
   const all=Object.values(al).sort((a,b)=>a.name.localeCompare(b.name));
   const avg=all.length?Math.round(all.reduce((t,s)=>t+pct(s),0)/all.length):0;
-  $("sum").innerHTML=[[all.length,"Alumnos"],[avg+" %","Avance medio del plan"],[all.filter(canUp).length,"Listos para subir de nivel"],[[1,2,3].map(l=>all.filter(s=>s.level==l).length).join(" · "),"Básico · Intermedio · Avanzado"]].map(([b,s])=>`<div><b>${b}</b><small>${s}</small></div>`).join("");
+  $("sum").innerHTML=[[all.length,"Alumnos"],[avg+" %","Avance medio del plan"],[all.filter(canUp).length,"Listos para subir de nivel"],[[1,2,3].map(l=>all.filter(s=>s.level==l).length).join(" / "),"Básico / Intermedio / Avanzado"]].map(([b,s])=>`<div><b>${b}</b><small>${s}</small></div>`).join("");
   $("fl").innerHTML=[0,1,2,3].map(l=>`<button class="chip${flt==l?" on":""}" data-f="${l}">${l?LV[l]:"Todos"}</button>`).join("");
   const q=$("q").value.trim().toLowerCase();
   const vis=all.filter(s=>(!flt||s.level==flt)&&(!q||s.name.toLowerCase().includes(q)));
-  $("list").innerHTML=vis.length?vis.map(s=>`<button class="st${s.id===sel?" on":""}" data-s="${esc(s.id)}"><span class="av lv${s.level}">${esc(s.name.trim()[0]||"?").toUpperCase()}</span><span class="t"><div>${esc(s.name)}</div><small>${LV[s.level]}${s.belt?" · "+esc(s.belt):""} · ${pct(s)} %${canUp(s)?" · ⬆ listo":""}</small><div class="bar"><i style="width:${pct(s)}%"></i></div></span></button>`).join(""):`<div class="empty">${all.length?"Nadie coincide con el filtro.":"Aún no hay alumnos.<br>Pulsa «+ Alumno» para empezar."}</div>`;
+  $("list").innerHTML=vis.length?vis.map(s=>`<button class="st${s.id===sel?" on":""}" data-s="${esc(s.id)}"><span class="av lv${s.level}" aria-hidden="true"></span><span class="t"><div>${esc(s.name)}</div><small><span>${LV[s.level]}${s.belt?", cinturón "+esc(s.belt):""}${canUp(s)?' <span class="tag">listo para subir</span>':""}</span><span>${pct(s)} %</span></small><div class="bar"><i style="width:${pct(s)}%"></i></div></span></button>`).join(""):`<div class="empty">${all.length?"Nadie coincide con el filtro.":"Aún no hay alumnos.<br>Pulsa «+ Alumno» para empezar."}</div>`;
   renderDet();
 }
 function renderDet(){
   const s=al[sel],d=$("det");
-  if(!s){d.innerHTML=`<div class="empty"><h2 style="font-size:24px;color:var(--ink)">Elige un alumno</h2><p>Cada alumno recibe el plan de 8 semanas de su nivel (3 sesiones por semana). Puedes editar cualquier sesión, marcarla como hecha y registrar sus tests.</p><button class="pri" data-a="add">+ Agregar alumno</button></div>`;return}
-  let h=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><div><h2>${esc(s.name)}</h2><div style="color:var(--mute);font-weight:600">${LV[s.level]}${s.age?" · "+esc(s.age)+" años":""}${s.belt?" · cinturón "+esc(s.belt):""} · ${doneN(s)}/24 sesiones</div></div><div class="acts" style="margin:0"><button data-a="edit">Editar</button><button class="red" data-a="del">Borrar</button></div></div>`;
-  if(canUp(s))h+=`<div class="note"><b>Listo para subir de nivel.</b> Completó ${doneN(s)} sesiones y mejoró su registro. <button class="pri" data-a="up" style="margin-left:6px">Pasar a ${LV[s.level+1]}</button></div>`;
+  if(!s){d.innerHTML=`<div class="empty"><h2 style="color:var(--ink)">Elige un alumno</h2><p>Cada alumno recibe el plan de 8 semanas de su nivel (3 sesiones por semana). Puedes editar cualquier sesión, marcarla como hecha y registrar sus tests.</p><button class="pri" data-a="add">+ Agregar alumno</button></div>`;return}
+  let h=`<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div><h2>${esc(s.name)}</h2><div class="meta">${LV[s.level]}${s.age?", "+esc(s.age)+" años":""}${s.belt?", cinturón "+esc(s.belt):""}. ${doneN(s)} de 24 sesiones hechas</div></div><div class="acts" style="margin:0"><button data-a="edit">Editar</button><button class="red" data-a="del">Borrar</button></div></div>`;
+  if(canUp(s))h+=`<div class="note ok"><b>Listo para subir de nivel.</b> Completó ${doneN(s)} sesiones y mejoró su registro. <button class="pri" data-a="up" style="margin-left:6px">Pasar a ${LV[s.level+1]}</button></div>`;
   if(s.notes)h+=`<div class="note">${esc(s.notes)}</div>`;
   h+=`<div class="tabs">${[["plan","Plan de 8 semanas"],["test","Tests y progreso"]].map(([k,v])=>`<button class="chip${tab==k?" on":""}" data-t="${k}">${v}</button>`).join("")}</div>`;
   if(tab=="plan"){
@@ -121,7 +122,7 @@ function renderDet(){
   }else{
     const t=tests(s);
     h+=`<form id="tf"><div class="row"><div><label for="td">Fecha</label><input id="td" type="date" value="${today()}"></div><div><label for="tk">Tipo</label><select id="tk"><option>Entrada</option><option>Control</option><option>Salida</option></select></div>${TESTS.map(([k,n,u])=>`<div><label for="t_${k}">${n}${u?" ("+u+")":""}</label><input id="t_${k}" type="number" inputmode="decimal" step="any" min="0"></div>`).join("")}</div><button class="pri" type="submit">Guardar test</button></form>`;
-    h+=`<h3 style="margin:18px 0 6px">Progreso</h3><div class="row">${TESTS.map(([k,n,u])=>{const v=delta(s,k);return `<div class="panel" style="padding:10px"><small style="color:var(--mute);font-weight:700">${n}</small><div style="font-size:24px;font-weight:900" class="${v>0?"up":v<0?"down":""}">${v==null?"—":(v>0?"+":"")+(+v.toFixed(1))+" "+u}</div></div>`}).join("")}</div><p style="font-size:13px;color:var(--mute)">Diferencia entre el primer y el último test registrado.</p>`;
+    h+=`<h3 style="margin:18px 0 6px">Progreso</h3><div class="row">${TESTS.map(([k,n,u])=>{const v=delta(s,k);return `<div class="panel" style="padding:12px"><small class="hint">${n}</small><div style="font-size:24px;font-weight:700" class="${v>0?"up":v<0?"down":""}">${v==null?"—":(v>0?"+":"")+(+v.toFixed(1))+" "+u}</div></div>`}).join("")}</div><p class="hint">Diferencia entre el primer y el último test registrado.</p>`;
     h+=t.length?`<div style="overflow-x:auto"><table><tr><th>Fecha</th><th>Tipo</th>${TESTS.map(([,n])=>`<th>${n}</th>`).join("")}<th></th></tr>${t.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.kind)}</td>${TESTS.map(([k])=>`<td class="n">${esc(x[k]??"")}</td>`).join("")}<td><button class="chip" data-x="${esc(x.id)}" aria-label="Borrar test">✕</button></td></tr>`).join("")}</table></div>`:`<div class="empty">Sin tests todavía. Registra el test de entrada antes de la semana 1.</div>`;
   }
   d.innerHTML=h;
